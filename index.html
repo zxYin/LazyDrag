@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LazyDrag: Enabling Stable Drag-Based Editing on Multi-Modal Diffusion Transformers</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f8f9fa;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            color: white;
+            padding: 4rem 0;
+            text-align: center;
+        }
+
+        .title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+
+        .authors {
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+            line-height: 1.4;
+        }
+
+        .authors span {
+            margin-right: 1rem;
+            white-space: nowrap;
+        }
+
+        .affiliations {
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+            opacity: 0.9;
+            line-height: 1.3;
+        }
+
+        .conference {
+            font-size: 1rem;
+            opacity: 0.8;
+            margin-top: 0.5rem;
+        }
+
+        .nav-bar {
+            background: #fff;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: center;
+            padding: 1rem 0;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #333;
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .section {
+            padding: 4rem 0;
+        }
+
+        .section-title {
+            font-size: 2rem;
+            margin-bottom: 2rem;
+            text-align: center;
+            color: #2c3e50;
+        }
+
+        .abstract {
+            background: white;
+            border-radius: 10px;
+            padding: 2rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+            font-size: 1.1rem;
+            text-align: justify;
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin: 2rem 0;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.8rem 1.5rem;
+            background: #3b82f6;
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+        }
+
+        .btn:hover {
+            background: #2563eb;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            box-shadow: 0 4px 15px rgba(108, 117, 125, 0.3);
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+            box-shadow: 0 6px 20px rgba(108, 117, 125, 0.4);
+        }
+
+        .video-container {
+            background: white;
+            border-radius: 10px;
+            padding: 2rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .placeholder-video {
+            width: 100%;
+            height: 400px;
+            background: linear-gradient(45deg, #f0f0f0, #e0e0e0);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+            font-size: 1.2rem;
+            border: 2px dashed #ccc;
+        }
+
+        .method-overview {
+            background: white;
+            border-radius: 10px;
+            padding: 2rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .method-steps {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .step {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 10px;
+            border-left: 4px solid #3b82f6;
+        }
+
+        .step-number {
+            background: #3b82f6;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+
+        .step-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #2c3e50;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .result-card {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .result-image {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(45deg, #f0f0f0, #e0e0e0);
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+            border: 2px dashed #ccc;
+        }
+
+        .citation-box {
+            background: #2c3e50;
+            color: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            margin: 2rem 0;
+            position: relative;
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #34495e;
+            border: none;
+            color: white;
+            padding: 0.5rem;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .copy-btn:hover {
+            background: #4a6741;
+        }
+
+        footer {
+            background: #2c3e50;
+            color: white;
+            text-align: center;
+            padding: 2rem 0;
+        }
+
+        .highlight {
+            background: linear-gradient(120deg, #ffeaa7 0%, #fab1a0 100%);
+            padding: 0.2rem 0.4rem;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+
+        @media (max-width: 768px) {
+            .title {
+                font-size: 2rem;
+            }
+            
+            .nav-links {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+            
+            .buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .method-steps {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1 class="title">LazyDrag</h1>
+            <p class="subtitle">Enabling Stable Drag-Based Editing on Multi-Modal Diffusion Transformers via Explicit Correspondence</p>
+            <div class="authors">
+                <span>Zixin Yin<sup>1,2</sup></span>, 
+                <span>Xili Dai<sup>3</sup></span>, 
+                <span>Duomin Wang<sup>2</sup></span>, 
+                <span>Xianfang Zeng<sup>2</sup></span>, 
+                <span>Lionel M. Ni<sup>1,3</sup></span>, 
+                <span>Gang Yu<sup>2</sup></span>, 
+                <span>Heung-Yeung Shum<sup>1</sup></span>
+            </div>
+            <div class="affiliations" style="font-size: 0.9rem; margin-top: 0.5rem; opacity: 0.9;">
+                <sup>1</sup>The Hong Kong University of Science and Technology, 
+                <sup>2</sup>StepFun, 
+                <sup>3</sup>The Hong Kong University of Science and Technology (Guangzhou)
+            </div>
+            <div class="conference">arXiv preprint</div>
+        </div>
+    </header>
+
+    <nav class="nav-bar">
+        <div class="nav-container">
+            <ul class="nav-links">
+                <li><a href="#abstract">Abstract</a></li>
+                <li><a href="#teaser">Overview</a></li>
+                <li><a href="#method">Method</a></li>
+                <li><a href="#results">Results</a></li>
+                <li><a href="#citation">Citation</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main>
+        <section id="abstract" class="section">
+            <div class="container">
+                <h2 class="section-title">Abstract</h2>
+                <div class="abstract">
+                    The reliance on implicit point matching via attention has become a core bottleneck in drag-based editing, resulting in a fundamental compromise on weakened inversion strength and costly test-time optimization (TTO). This compromise severely limits the generative capabilities, suppressing high-fidelity inpainting and text-guided creation. In this paper, we introduce <span class="highlight">LazyDrag</span>, the first drag-based image editing method for Multi-Modal Diffusion Transformers, which directly eliminates the reliance on implicit point matching. In concrete terms, our method generates an explicit correspondence map from user drag inputs as a reliable reference to boost the attention control. This reliable reference opens the potential for a stable full-strength inversion process, which is the first in the drag-based editing task. It obviates the necessity for TTO and unlocks the generative capability of models. Therefore, LazyDrag naturally unifies precise geometric control with text guidance, enabling complex edits that were previously out of reach: opening the mouth of a dog and inpainting its interior, generating new objects like a "tennis ball", or for ambiguous drags, making context-aware changes like moving a hand into a pocket. Additionally, LazyDrag supports multi-round workflows with simultaneous move and scale operations. Evaluated on the DragBench, our method outperforms baselines in drag accuracy and perceptual quality, as validated by VIEScore and user studies. LazyDrag not only sets new state-of-the-art performance, but also paves a new way to editing paradigms.
+                </div>
+                
+                <div class="buttons">
+                    <a href="https://arxiv.org/abs/2509.12203" class="btn" target="_blank">📄 Paper</a>
+                    <a href="#" class="btn btn-secondary">💻 Code (Coming Soon)</a>
+                </div>
+            </div>
+        </section>
+
+        <section id="teaser" class="section">
+            <div class="container">
+                <h2 class="section-title">Overview</h2>
+                <div class="method-overview">
+                    <div style="text-align: center; margin: 2rem 0;">
+                        <img src="imgs/teaser.pdf" alt="LazyDrag Overview" style="width: 100%; max-width: 1000px; border-radius: 10px; box-shadow: 0 4px 20px rgba(0,0,0,0.1);">
+                        <p style="font-size: 0.95rem; color: #555; margin-top: 1.5rem; text-align: justify; line-height: 1.6;">
+                            <strong>(a) Top: Comparison between our method and two baselines.</strong> The leftmost image shows the input image with multiple drag instructions, each indicated by a different color. The text below each result indicates the additional prompt used for generation. "N/A" means no additional prompt. TTO denotes test-time optimization, where the method requires fine-tuning per image and multi-step latent optimization per drag instruction. Notably, our method successfully opens the mouth of the dog and inpaints its interior. Furthermore, with prompt guidance, we can generate diverse results even under ambiguous drag inputs without fine-tuning. <strong>(b) Bottom: Multi-round editing results using our approach.</strong> Our method supports not only sequential drag operations but also simultaneous actions like movement and scaling, maintaining visual coherence throughout.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="method" class="section">
+            <div class="container">
+                <h2 class="section-title">Method</h2>
+                <div class="method-overview">
+                    <div style="text-align: center; margin: 2rem 0;">
+                        <img src="imgs/pipeline.pdf" alt="LazyDrag Pipeline" style="width: 100%; max-width: 900px; border-radius: 10px; box-shadow: 0 4px 20px rgba(0,0,0,0.1);">
+                        <p style="font-size: 0.95rem; color: #555; margin-top: 1.5rem; text-align: justify; line-height: 1.6;">
+                            <strong>Pipeline of LazyDrag.</strong> (a) An input image is inverted to a latent code z_T. Our correspondence map generation then yields an updated latent, point matching map, and weights α. Tokens cached during inversion are used to guide the sampling process for identity and background preservation. (b) In attention input control, a dual strategy is employed. For background regions (gray color), Q, K, and V tokens are replaced with their cached originals. For destination (red and blue colors) and transition regions (yellow color), the K and V tokens are concatenated with re-encoded (K only) source tokens retrieved via the map. (c) Attention output refinement performs value blending of attention output.
+                        </p>
+                    </div>
+                    
+                    <p>LazyDrag introduces a novel approach to drag-based editing by replacing unreliable implicit attention-based point matching with explicit correspondence maps. This fundamental shift enables stable full-strength inversion without test-time optimization.</p>
+                    
+                    <div class="method-steps">
+                        <div class="step">
+                            <div class="step-number">1</div>
+                            <div class="step-title">Explicit Correspondence Generation</div>
+                            <p>Generate reliable correspondence maps from user drag inputs instead of relying on implicit attention mechanisms.</p>
+                        </div>
+                        
+                        <div class="step">
+                            <div class="step-number">2</div>
+                            <div class="step-title">Full-Strength Inversion</div>
+                            <p>Enable stable inversion process with full strength, eliminating the need for compromised weak inversion used in previous methods.</p>
+                        </div>
+                        
+                        <div class="step">
+                            <div class="step-number">3</div>
+                            <div class="step-title">Unified Control</div>
+                            <p>Seamlessly combine precise geometric control with text guidance for complex semantic editing operations.</p>
+                        </div>
+                        
+                        <div class="step">
+                            <div class="step-number">4</div>
+                            <div class="step-title">Multi-Modal Integration</div>
+                            <p>First method to work with Multi-Modal Diffusion Transformers, supporting advanced editing capabilities.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="results" class="section">
+            <div class="container">
+                <h2 class="section-title">Results</h2>
+                
+                <!-- Quantitative Results Table -->
+                <div class="method-overview">
+                    <h3>Quantitative Results on DragBench</h3>
+                    <p>Our method achieves state-of-the-art performance across all metrics without requiring test-time optimization (TTO):</p>
+                    
+                    <div style="overflow-x: auto; margin: 2rem 0;">
+                        <table style="width: 100%; border-collapse: collapse; background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.1);">
+                            <thead style="background: #3b82f6; color: white;">
+                                <tr>
+                                    <th style="padding: 1rem; text-align: left; border-right: 1px solid rgba(255,255,255,0.2);">Method</th>
+                                    <th style="padding: 1rem; text-align: center; border-right: 1px solid rgba(255,255,255,0.2);">TTO-Req</th>
+                                    <th style="padding: 1rem; text-align: center; border-right: 1px solid rgba(255,255,255,0.2);">MD ↓</th>
+                                    <th style="padding: 1rem; text-align: center; border-right: 1px solid rgba(255,255,255,0.2);">SC ↑</th>
+                                    <th style="padding: 1rem; text-align: center; border-right: 1px solid rgba(255,255,255,0.2);">PQ ↑</th>
+                                    <th style="padding: 1rem; text-align: center;">O ↑</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr style="border-bottom: 1px solid #eee;">
+                                    <td style="padding: 0.8rem;">DragNoise</td>
+                                    <td style="padding: 0.8rem; text-align: center;">✓</td>
+                                    <td style="padding: 0.8rem; text-align: center;">37.87</td>
+                                    <td style="padding: 0.8rem; text-align: center;">7.793</td>
+                                    <td style="padding: 0.8rem; text-align: center;">8.058</td>
+                                    <td style="padding: 0.8rem; text-align: center;">7.704</td>
+                                </tr>
+                                <tr style="border-bottom: 1px solid #eee;">
+                                    <td style="padding: 0.8rem;">DragDiffusion</td>
+                                    <td style="padding: 0.8rem; text-align: center;">✓</td>
+                                    <td style="padding: 0.8rem; text-align: center;">34.84</td>
+                                    <td style="padding: 0.8rem; text-align: center;">7.905</td>
+                                    <td style="padding: 0.8rem; text-align: center;">8.325</td>
+                                    <td style="padding: 0.8rem; text-align: center;">7.798</td>
+                                </tr>
+                                <tr style="border-bottom: 1px solid #eee;">
+                                    <td style="padding: 0.8rem;">FreeDrag</td>
+                                    <td style="padding: 0.8rem; text-align: center;">✓</td>
+                                    <td style="padding: 0.8rem; text-align: center;">34.09</td>
+                                    <td style="padding: 0.8rem; text-align: center;">7.928</td>
+                                    <td style="padding: 0.8rem; text-align: center;">8.281</td>
+                                    <td style="padding: 0.8rem; text-align: center;">7.816</td>
+                                </tr>
+                                <tr style="border-bottom: 1px solid #eee;">
+                                    <td style="padding: 0.8rem;">DiffEditor</td>
+                                    <td style="padding: 0.8rem; text-align: center;">✓</td>
+                                    <td style="padding: 0.8rem; text-align: center;">26.95</td>
+                                    <td style="padding: 0.8rem; text-align: center;">7.603</td>
+                                    <td style="padding: 0.8rem; text-align: center;">8.266</td>
+                                    <td style="padding: 0.8rem; text-align: center;">7.715</td>
+                                </tr>
+                                <tr style="border-bottom: 1px solid #eee;">
+                                    <td style="padding: 0.8rem;">GoodDrag</td>
+                                    <td style="padding: 0.8rem; text-align: center;">✓</td>
+                                    <td style="padding: 0.8rem; text-align: center;">22.17</td>
+                                    <td style="padding: 0.8rem; text-align: center;">7.834</td>
+                                    <td style="padding: 0.8rem; text-align: center;">8.318</td>
+                                    <td style="padding: 0.8rem; text-align: center;">7.795</td>
+                                </tr>
+                                <tr style="border-bottom: 1px solid #eee;">
+                                    <td style="padding: 0.8rem;">DragText</td>
+                                    <td style="padding: 0.8rem; text-align: center;">✓</td>
+                                    <td style="padding: 0.8rem; text-align: center;">21.51</td>
+                                    <td style="padding: 0.8rem; text-align: center;">7.992</td>
+                                    <td style="padding: 0.8rem; text-align: center;">8.227</td>
+                                    <td style="padding: 0.8rem; text-align: center;">7.886</td>
+                                </tr>
+                                <tr style="border-bottom: 1px solid #eee;">
+                                    <td style="padding: 0.8rem;">FastDrag</td>
+                                    <td style="padding: 0.8rem; text-align: center;">✗</td>
+                                    <td style="padding: 0.8rem; text-align: center;">31.84</td>
+                                    <td style="padding: 0.8rem; text-align: center;">7.935</td>
+                                    <td style="padding: 0.8rem; text-align: center;">8.278</td>
+                                    <td style="padding: 0.8rem; text-align: center;">7.904</td>
+                                </tr>
+                                <tr style="border-bottom: 1px solid #eee;">
+                                    <td style="padding: 0.8rem;">Inpaint4Drag</td>
+                                    <td style="padding: 0.8rem; text-align: center;">✗</td>
+                                    <td style="padding: 0.8rem; text-align: center;">23.68</td>
+                                    <td style="padding: 0.8rem; text-align: center;">7.802</td>
+                                    <td style="padding: 0.8rem; text-align: center;">7.961</td>
+                                    <td style="padding: 0.8rem; text-align: center;">7.615</td>
+                                </tr>
+                                <tr style="background: #f8f9fa; font-weight: bold;">
+                                    <td style="padding: 0.8rem; color: #667eea;">LazyDrag (Ours)</td>
+                                    <td style="padding: 0.8rem; text-align: center; color: #667eea;">✗</td>
+                                    <td style="padding: 0.8rem; text-align: center; color: #667eea;">21.49</td>
+                                    <td style="padding: 0.8rem; text-align: center; color: #667eea;">8.205</td>
+                                    <td style="padding: 0.8rem; text-align: center; color: #667eea;">8.395</td>
+                                    <td style="padding: 0.8rem; text-align: center; color: #667eea;">8.210</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p style="font-size: 0.9rem; color: #666; text-align: center; margin-top: 1rem;">
+                        MD: Mean Distance (lower is better), SC: Semantic Consistency, PQ: Perceptual Quality, O: Overall (higher is better)
+                    </p>
+                </div>
+
+                <!-- Qualitative Results -->
+                <div class="method-overview">
+                    <h3>Qualitative Results</h3>
+                    <p>Visual comparison with baseline methods on DragBench:</p>
+                    
+                    <div style="text-align: center; margin: 2rem 0;">
+                        <img src="imgs/gallery.pdf" alt="Qualitative comparison results" style="width: 100%; max-width: 800px; border-radius: 10px; box-shadow: 0 4px 20px rgba(0,0,0,0.1);">
+                        <p style="font-size: 0.9rem; color: #666; margin-top: 1rem; font-style: italic;">
+                            Qualitative results compared with baselines on DragBench. <strong>Best viewed with zoom-in.</strong>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Text Prompt Examples -->
+                <div class="method-overview">
+                    <h3>Examples of Drag-Bench Cases with Various Additional Text Prompts</h3>
+                    <p>LazyDrag can resolve ambiguous drag instructions through text guidance, enabling semantically meaningful edits:</p>
+                    
+                    <div style="text-align: center; margin: 2rem 0;">
+                        <img src="imgs/text_cases.pdf" alt="Text prompt examples" style="width: 100%; max-width: 800px; border-radius: 10px; box-shadow: 0 4px 20px rgba(0,0,0,0.1);">
+                        <p style="font-size: 0.9rem; color: #666; margin-top: 1rem; font-style: italic;">
+                            Examples showing how text prompts can guide ambiguous drag instructions to achieve different semantic meanings.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- User Study Results -->
+                <div class="method-overview">
+                    <h3>User Study Results</h3>
+                    <p>Expert evaluation by 20 participants on 32 cases from DragBench:</p>
+                    
+                    <div style="display: flex; justify-content: center; margin: 2rem 0;">
+                        <div style="background: white; padding: 2rem; border-radius: 10px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); max-width: 400px;">
+                            <table style="width: 100%; border-collapse: collapse;">
+                                <thead style="background: #3b82f6; color: white;">
+                                    <tr>
+                                        <th style="padding: 1rem; text-align: left; border-radius: 8px 0 0 0;">Method</th>
+                                        <th style="padding: 1rem; text-align: center; border-radius: 0 8px 0 0;">Preference (%)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr style="border-bottom: 1px solid #eee;">
+                                        <td style="padding: 0.8rem;">DragNoise</td>
+                                        <td style="padding: 0.8rem; text-align: center;">5.00</td>
+                                    </tr>
+                                    <tr style="border-bottom: 1px solid #eee;">
+                                        <td style="padding: 0.8rem;">DragDiffusion</td>
+                                        <td style="padding: 0.8rem; text-align: center;">8.75</td>
+                                    </tr>
+                                    <tr style="border-bottom: 1px solid #eee;">
+                                        <td style="padding: 0.8rem;">FreeDrag</td>
+                                        <td style="padding: 0.8rem; text-align: center;">8.75</td>
+                                    </tr>
+                                    <tr style="border-bottom: 1px solid #eee;">
+                                        <td style="padding: 0.8rem;">Other methods</td>
+                                        <td style="padding: 0.8rem; text-align: center;">≤3.75</td>
+                                    </tr>
+                                    <tr style="background: #f8f9fa; font-weight: bold;">
+                                        <td style="padding: 0.8rem; color: #3b82f6;">LazyDrag (Ours)</td>
+                                        <td style="padding: 0.8rem; text-align: center; color: #3b82f6; font-size: 1.2rem;">61.88</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Drag vs Move Mode Comparison -->
+                <div class="method-overview">
+                    <h3>Comparison Between Drag and Move Mode</h3>
+                    <p>LazyDrag supports both drag and move modes, each with distinct characteristics:</p>
+                    
+                    <div style="text-align: center; margin: 2rem 0;">
+                        <img src="imgs/move_mode.pdf" alt="Drag vs Move mode comparison" style="width: 100%; max-width: 600px; border-radius: 10px; box-shadow: 0 4px 20px rgba(0,0,0,0.1);">
+                        <p style="font-size: 0.9rem; color: #666; margin-top: 1rem; font-style: italic;">
+                            Comparison between drag and move mode on DragBench.
+                        </p>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 2rem;">
+                        <div style="background: #f8f9fa; padding: 1.5rem; border-radius: 10px; border-left: 4px solid #3b82f6;">
+                            <h4 style="color: #3b82f6; margin-bottom: 1rem;">Drag Mode</h4>
+                            <ul style="margin: 0; padding-left: 1rem;">
+                                <li>Enables natural geometric transformations</li>
+                                <li>Supports 3D rotations and extensions</li>
+                                <li>Slight degradation in detail texture preservation</li>
+                                <li>Better for complex shape modifications</li>
+                            </ul>
+                        </div>
+                        <div style="background: #f8f9fa; padding: 1.5rem; border-radius: 10px; border-left: 4px solid #28a745;">
+                            <h4 style="color: #28a745; margin-bottom: 1rem;">Move Mode</h4>
+                            <ul style="margin: 0; padding-left: 1rem;">
+                                <li>Better preserves object identity</li>
+                                <li>Maintains fine details and textures</li>
+                                <li>Less suitable for rotation or extension</li>
+                                <li>Ideal for simple repositioning tasks</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="citation" class="section">
+            <div class="container">
+                <h2 class="section-title">Citation</h2>
+                <div class="citation-box">
+                    <button class="copy-btn" onclick="copyToClipboard()">Copy</button>
+                    <pre id="citation-text">@article{yin2025lazydrag,
+  title={LazyDrag: Enabling Stable Drag-Based Editing on Multi-Modal Diffusion Transformers via Explicit Correspondence},
+  author={Yin, Zixin and Dai, Xili and Wang, Duomin and Zeng, Xianfang and Ni, Lionel M. and Yu, Gang and Shum, Heung-Yeung},
+  journal={arXiv preprint arXiv:2509.12203},
+  year={2025}
+}</pre>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 LazyDrag. This work is available on arXiv. Code will be open-sourced.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Smooth scrolling for navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    const offsetTop = target.offsetTop - 80; // Account for sticky nav height
+                    window.scrollTo({
+                        top: offsetTop,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+
+        // Copy citation to clipboard
+        function copyToClipboard() {
+            const citationText = document.getElementById('citation-text').textContent;
+            navigator.clipboard.writeText(citationText).then(function() {
+                const button = document.querySelector('.copy-btn');
+                const originalText = button.textContent;
+                button.textContent = 'Copied!';
+                button.style.background = '#27ae60';
+                setTimeout(() => {
+                    button.textContent = originalText;
+                    button.style.background = '#34495e';
+                }, 2000);
+            });
+        }
+
+        // Add scroll effect to navigation
+        window.addEventListener('scroll', () => {
+            const nav = document.querySelector('.nav-bar');
+            if (window.scrollY > 100) {
+                nav.style.background = 'rgba(255, 255, 255, 0.95)';
+                nav.style.backdropFilter = 'blur(10px)';
+            } else {
+                nav.style.background = '#fff';
+                nav.style.backdropFilter = 'none';
+            }
+        });
+    </script>
+</body>
+</html>
