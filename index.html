@@ -3,7 +3,69 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LazyDrag: Enabling Stable Drag-Based Editing on Multi-Modal Diffusion Transformers</title>
+    <title>LazyDrag: Enabling Stable Drag-Based Editing on Multi-Modal Diffusion Transformers via Explicit Correspondence</title>
+    <meta name="description" content="LazyDrag enables stable, training-free drag-based image editing on multi-modal diffusion transformers through explicit correspondence.">
+    <link rel="canonical" href="https://zxyin.github.io/LazyDrag/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Zixin Yin">
+  <meta property="og:title" content="LazyDrag: Enabling Stable Drag-Based Editing on Multi-Modal Diffusion Transformers via Explicit Correspondence">
+  <meta property="og:description" content="LazyDrag enables stable, training-free drag-based image editing on multi-modal diffusion transformers through explicit correspondence.">
+  <meta property="og:url" content="https://zxyin.github.io/LazyDrag/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="LazyDrag: Enabling Stable Drag-Based Editing on Multi-Modal Diffusion Transformers via Explicit Correspondence">
+  <meta name="twitter:description" content="LazyDrag enables stable, training-free drag-based image editing on multi-modal diffusion transformers through explicit correspondence.">
+    <meta name="citation_title" content="LazyDrag: Enabling Stable Drag-Based Editing on Multi-Modal Diffusion Transformers via Explicit Correspondence">
+    <meta name="citation_author" content="Zixin Yin">
+    <meta name="citation_author" content="Xili Dai">
+    <meta name="citation_author" content="Duomin Wang">
+    <meta name="citation_author" content="Xianfang Zeng">
+    <meta name="citation_author" content="Lionel M. Ni">
+    <meta name="citation_author" content="Gang Yu">
+    <meta name="citation_author" content="Heung-Yeung Shum">
+    <meta name="citation_abstract_html_url" content="https://zxyin.github.io/LazyDrag/">
+    <meta name="citation_arxiv_id" content="2509.12203">
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ScholarlyArticle",
+  "headline": "LazyDrag: Enabling Stable Drag-Based Editing on Multi-Modal Diffusion Transformers via Explicit Correspondence",
+  "url": "https://zxyin.github.io/LazyDrag/",
+  "description": "LazyDrag enables stable, training-free drag-based image editing on multi-modal diffusion transformers through explicit correspondence.",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "Zixin Yin",
+      "url": "https://zxyin.github.io/"
+    },
+    {
+      "@type": "Person",
+      "name": "Xili Dai"
+    },
+    {
+      "@type": "Person",
+      "name": "Duomin Wang"
+    },
+    {
+      "@type": "Person",
+      "name": "Xianfang Zeng"
+    },
+    {
+      "@type": "Person",
+      "name": "Lionel M. Ni"
+    },
+    {
+      "@type": "Person",
+      "name": "Gang Yu"
+    },
+    {
+      "@type": "Person",
+      "name": "Heung-Yeung Shum"
+    }
+  ],
+  "sameAs": "https://arxiv.org/abs/2509.12203"
+}
+    </script>
+
     <style>
         * {
             margin: 0;
@@ -385,7 +447,7 @@
                 <h2 class="section-title">Overview</h2>
                 <div class="method-overview">
                     <div style="text-align: center; margin: 2rem 0;">
-                        <img src="imgs/teaser.pdf" alt="LazyDrag Overview" style="width: 100%; max-width: 1000px; border-radius: 10px; box-shadow: 0 4px 20px rgba(0,0,0,0.1);">
+                        <img src="imgs/teaser-web.webp" alt="LazyDrag Overview" style="width: 100%; max-width: 1000px; border-radius: 10px; box-shadow: 0 4px 20px rgba(0,0,0,0.1);">
                         <p style="font-size: 0.95rem; color: #555; margin-top: 1.5rem; text-align: justify; line-height: 1.6;">
                             <strong>(a) Top: Comparison between our method and two baselines.</strong> The leftmost image shows the input image with multiple drag instructions, each indicated by a different color. The text below each result indicates the additional prompt used for generation. "N/A" means no additional prompt. TTO denotes test-time optimization, where the method requires fine-tuning per image and multi-step latent optimization per drag instruction. Notably, our method successfully opens the mouth of the dog and inpaints its interior. Furthermore, with prompt guidance, we can generate diverse results even under ambiguous drag inputs without fine-tuning. <strong>(b) Bottom: Multi-round editing results using our approach.</strong> Our method supports not only sequential drag operations but also simultaneous actions like movement and scaling, maintaining visual coherence throughout.
                         </p>
@@ -399,7 +461,7 @@
                 <h2 class="section-title">Method</h2>
                 <div class="method-overview">
                     <div style="text-align: center; margin: 2rem 0;">
-                        <img src="imgs/pipeline.pdf" alt="LazyDrag Pipeline" style="width: 100%; max-width: 900px; border-radius: 10px; box-shadow: 0 4px 20px rgba(0,0,0,0.1);">
+                        <img src="imgs/pipeline-web.webp" alt="LazyDrag Pipeline" style="width: 100%; max-width: 900px; border-radius: 10px; box-shadow: 0 4px 20px rgba(0,0,0,0.1);">
                         <p style="font-size: 0.95rem; color: #555; margin-top: 1.5rem; text-align: justify; line-height: 1.6;">
                             <strong>Pipeline of LazyDrag.</strong> (a) An input image is inverted to a latent code z_T. Our correspondence map generation then yields an updated latent, point matching map, and weights α. Tokens cached during inversion are used to guide the sampling process for identity and background preservation. (b) In attention input control, a dual strategy is employed. For background regions (gray color), Q, K, and V tokens are replaced with their cached originals. For destination (red and blue colors) and transition regions (yellow color), the K and V tokens are concatenated with re-encoded (K only) source tokens retrieved via the map. (c) Attention output refinement performs value blending of attention output.
                         </p>
@@ -544,7 +606,7 @@
                     <p>Visual comparison with baseline methods on DragBench:</p>
                     
                     <div style="text-align: center; margin: 2rem 0;">
-                        <img src="imgs/gallery.pdf" alt="Qualitative comparison results" style="width: 100%; max-width: 800px; border-radius: 10px; box-shadow: 0 4px 20px rgba(0,0,0,0.1);">
+                        <img src="imgs/gallery-web.webp" alt="Qualitative comparison results" style="width: 100%; max-width: 800px; border-radius: 10px; box-shadow: 0 4px 20px rgba(0,0,0,0.1);">
                         <p style="font-size: 0.9rem; color: #666; margin-top: 1rem; font-style: italic;">
                             Qualitative results compared with baselines on DragBench. <strong>Best viewed with zoom-in.</strong>
                         </p>
@@ -557,7 +619,7 @@
                     <p>LazyDrag can resolve ambiguous drag instructions through text guidance, enabling semantically meaningful edits:</p>
                     
                     <div style="text-align: center; margin: 2rem 0;">
-                        <img src="imgs/text_cases.pdf" alt="Text prompt examples" style="width: 100%; max-width: 800px; border-radius: 10px; box-shadow: 0 4px 20px rgba(0,0,0,0.1);">
+                        <img src="imgs/text_cases-web.webp" alt="Text prompt examples" style="width: 100%; max-width: 800px; border-radius: 10px; box-shadow: 0 4px 20px rgba(0,0,0,0.1);">
                         <p style="font-size: 0.9rem; color: #666; margin-top: 1rem; font-style: italic;">
                             Examples showing how text prompts can guide ambiguous drag instructions to achieve different semantic meanings.
                         </p>
@@ -611,7 +673,7 @@
                     <p>LazyDrag supports both drag and move modes, each with distinct characteristics:</p>
                     
                     <div style="text-align: center; margin: 2rem 0;">
-                        <img src="imgs/move_mode.pdf" alt="Drag vs Move mode comparison" style="width: 100%; max-width: 600px; border-radius: 10px; box-shadow: 0 4px 20px rgba(0,0,0,0.1);">
+                        <img src="imgs/move_mode-web.webp" alt="Drag vs Move mode comparison" style="width: 100%; max-width: 600px; border-radius: 10px; box-shadow: 0 4px 20px rgba(0,0,0,0.1);">
                         <p style="font-size: 0.9rem; color: #666; margin-top: 1rem; font-style: italic;">
                             Comparison between drag and move mode on DragBench.
                         </p>
